@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+@layer base {
+
+  /* *{
+    border: 1px solid red;
+  } */
+
+  
+  ::-moz-selection {
+    background: #00f0ff;
+    color: #05050A;
+  }
+  ::-webkit-selection {
+    background: #00f0ff;
+    color: #05050A;
+  }
+  ::selection {
+    background: #00f0ff;
+    color: #05050A;
+  }
+
+  .text-smooth {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  @font-face {
+    font-family: "CabinetGrotesk-Variable";
+    src: url("./assets/fonts/CabinetGrotesk-Variable.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+    font-style: normal;
+  }
+  
+  @font-face {
+    font-family: "GeneralSans-Variable";
+    src: url("./assets/fonts/GeneralSans-Variable.ttf") format("truetype");
+    font-weight: 200 700;
+    font-display: swap;
+    font-style: normal;
+  }
+
+
+ @media (min-width: 640px) {
+  * {
+    cursor: none
+  }
+}
+  a,
+  p,
+  span {
+    @apply font-grotesk;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-general tracking-headings;
+  }
+
+  .font-outline-4 {
+    -webkit-text-stroke: 5px #E5E5E5;
+  }
+
+  .font-outline-3 {
+    -webkit-text-stroke: 4px #E5E5E5;
+  }
+}
+
+@layer components {
+  .button {
+    @apply px-8 py-3 rounded-full font-bold transition-all duration-300 hover:scale-105;
+    background-color: #00f0ff;
+    color: #05050A;
+  }
+  .button:hover {
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+  }
+
+  .glitch-text {
+    position: relative;
+    display: inline-block;
+  }
+  .glitch-text::before,
+  .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.8;
+  }
+  .glitch-text::before {
+    left: 2px;
+    text-shadow: -2px 0 #00f0ff;
+    clip: rect(24px, 550px, 90px, 0);
+    animation: glitch-anim 3s infinite linear alternate-reverse;
+  }
+  .glitch-text::after {
+    left: -2px;
+    text-shadow: -2px 0 #7000ff;
+    clip: rect(85px, 550px, 140px, 0);
+    animation: glitch-anim 2.5s infinite linear alternate-reverse;
+  }
+
+  .holo-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .holo-card::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(0, 240, 255, 0.1) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: rotate(45deg);
+    animation: holo-scan 4s infinite linear;
+    pointer-events: none;
+  }
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(10px, 9999px, 83px, 0); }
+  20% { clip: rect(65px, 9999px, 14px, 0); }
+  40% { clip: rect(32px, 9999px, 98px, 0); }
+  60% { clip: rect(87px, 9999px, 23px, 0); }
+  80% { clip: rect(45px, 9999px, 56px, 0); }
+  100% { clip: rect(90px, 9999px, 12px, 0); }
+}
+
+@keyframes holo-scan {
+  0% { transform: translateY(-100%) rotate(45deg); }
+  100% { transform: translateY(100%) rotate(45deg); }
+}
+
+@layer utilities {
+  .title {
+    clip-path: polygon(0 0, 200% 0, 100% 100%, 0% 100%);
+    line-height: clamp(6rem, 16vw, 10rem); /* Set the desired line height */
+
+  }
+
+  nav a:hover ~ .cursor {
+    transform: scale(5);
+    opacity: 0;
+  }
+
+  .section-heading {
+    clip-path: polygon(0 0, 100% 0%, 100% 100%, 0 100%);
+  }
+}
