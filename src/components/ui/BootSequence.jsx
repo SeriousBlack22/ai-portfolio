@@ -20,29 +20,39 @@ const BootSequence = ({ onComplete }) => {
     let currentLine = 0;
     let currentChar = 0;
     let typingInterval;
+    let isMounted = true;
+
+    // Reset text on mount to prevent double-render bugs in StrictMode
+    setText('');
 
     const typeLine = () => {
-      soundEngine.playKeystroke();
+      if (!isMounted) return;
+      
       if (currentLine >= lines.length) {
         setShowInput(true);
         return;
       }
 
       if (currentChar < lines[currentLine].length) {
-        setText((prev) => prev + lines[currentLine][currentChar]);
+        soundEngine.playKeystroke();
+        const char = lines[currentLine][currentChar];
+        setText((prev) => prev + char);
         currentChar++;
-        typingInterval = setTimeout(typeLine, Math.random() * 50 + 20); // Random typing speed
+        typingInterval = setTimeout(typeLine, Math.random() * 50 + 20);
       } else {
         setText((prev) => prev + '\n');
         currentLine++;
         currentChar = 0;
-        typingInterval = setTimeout(typeLine, 300); // Pause between lines
+        typingInterval = setTimeout(typeLine, 300);
       }
     };
 
-    typingInterval = setTimeout(typeLine, 500); // Initial delay
+    typingInterval = setTimeout(typeLine, 500);
 
-    return () => clearTimeout(typingInterval);
+    return () => {
+      isMounted = false;
+      clearTimeout(typingInterval);
+    };
   }, []);
 
   useEffect(() => {
@@ -55,7 +65,6 @@ const BootSequence = ({ onComplete }) => {
     e.preventDefault();
     const role = inputValue.trim().toLowerCase();
     
-    // Simulate processing
     setText(prev => prev + '\n> ' + inputValue + '\n\nConfiguring matrix for: ' + (role || 'General') + ' Engineer...\nAccess Granted.');
     setShowInput(false);
     
@@ -65,7 +74,7 @@ const BootSequence = ({ onComplete }) => {
         duration: 1,
         ease: 'power2.inOut',
         onComplete: () => {
-          onComplete(role); // Pass role up
+          onComplete(role);
         }
       });
     }, 1500);
@@ -79,8 +88,8 @@ const BootSequence = ({ onComplete }) => {
           {!showInput && <span className="animate-pulse">_</span>}
         </pre>
         {showInput && (
-          <form onSubmit={handleSubmit} className="mt-4 flex items-center text-sm md:text-lg lg:text-xl">
-            <span className="text-neon-cyan mr-2">Target Role (e.g., CV, NLP, AI) &gt;</span>
+          <form onSubmit={handleSubmit} className="mt-4 flex flex-col md:flex-row md:items-center text-sm md:text-lg lg:text-xl">
+            <span className="text-neon-cyan mr-2 mb-2 md:mb-0">Target Role (or press Enter to skip) &gt;</span>
             <input 
               ref={inputRef}
               type="text" 
