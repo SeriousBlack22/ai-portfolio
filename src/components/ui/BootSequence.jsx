@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { soundEngine } from '../../utils/SoundEngine';
 
@@ -12,9 +12,7 @@ const lines = [
 
 const BootSequence = ({ onComplete }) => {
   const [text, setText] = useState('');
-  const [showInput, setShowInput] = useState(false);
-  const [inputValue, setInputValue] = useState('');
-  const inputRef = useRef(null);
+  const [isDoneTyping, setIsDoneTyping] = useState(false);
 
   useEffect(() => {
     let currentLine = 0;
@@ -29,7 +27,20 @@ const BootSequence = ({ onComplete }) => {
       if (!isMounted) return;
       
       if (currentLine >= lines.length) {
-        setShowInput(true);
+        setIsDoneTyping(true);
+        setText((prev) => prev + '\n\nAccess Granted.');
+        
+        setTimeout(() => {
+          if (!isMounted) return;
+          gsap.to('.boot-container', {
+            opacity: 0,
+            duration: 1,
+            ease: 'power2.inOut',
+            onComplete: () => {
+              onComplete(null);
+            }
+          });
+        }, 1200);
         return;
       }
 
@@ -55,50 +66,13 @@ const BootSequence = ({ onComplete }) => {
     };
   }, []);
 
-  useEffect(() => {
-    if (showInput && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [showInput]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const role = inputValue.trim().toLowerCase();
-    
-    setText(prev => prev + '\n> ' + inputValue + '\n\nConfiguring matrix for: ' + (role || 'General') + ' Engineer...\nAccess Granted.');
-    setShowInput(false);
-    
-    setTimeout(() => {
-      gsap.to('.boot-container', {
-        opacity: 0,
-        duration: 1,
-        ease: 'power2.inOut',
-        onComplete: () => {
-          onComplete(role);
-        }
-      });
-    }, 1500);
-  };
-
   return (
     <div className="boot-container fixed inset-0 z-[100] flex items-center justify-center bg-black font-mono text-neon-cyan">
       <div className="w-full max-w-3xl p-8">
         <pre className="whitespace-pre-wrap text-sm md:text-lg lg:text-xl">
           {text}
-          {!showInput && <span className="animate-pulse">_</span>}
+          {!isDoneTyping && <span className="animate-pulse">_</span>}
         </pre>
-        {showInput && (
-          <form onSubmit={handleSubmit} className="mt-4 flex flex-col md:flex-row md:items-center text-sm md:text-lg lg:text-xl">
-            <span className="text-neon-cyan mr-2 mb-2 md:mb-0">Target Role (or press Enter to skip) &gt;</span>
-            <input 
-              ref={inputRef}
-              type="text" 
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              className="bg-transparent border-none outline-none text-neon-cyan flex-1 animate-pulse focus:animate-none"
-            />
-          </form>
-        )}
       </div>
     </div>
   );
